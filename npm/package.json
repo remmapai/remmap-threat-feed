@@ -1,6 +1,6 @@
 {
   "name": "@remmap/threat-feed",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "Zero-dependency client, CLI and middleware for the RemMap AI & MCP Security Threat Feed (JSON, Atom, RSS, JSON Feed 1.1, STIX 2.1, OPML).",
   "type": "module",

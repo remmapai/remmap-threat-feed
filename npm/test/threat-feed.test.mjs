@@ -45,3 +45,45 @@ test("middleware serves filtered json", async () => {
   try { await threatFeedMiddleware({ minSeverity: "critical" })({}, res); } finally { globalThis.fetch = real; }
   assert.equal(JSON.parse(body).advisories.length, 1);
 });
+
+test("cli rejects unknown commands and invalid option values (regression)", async () => {
+  const real = globalThis.fetch;
+  let calls = [];
+  globalThis.fetch = async (u) => { calls.push(String(u)); return { ok: true, json: async () => SAMPLE }; };
+  const out = [];
+  const io = { log: (s) => out.push(s), error: (s) => out.push(s) };
+  try {
+    assert.equal(await main(["bogus"], io), 2);
+    assert.equal(await main(["lst"], io), 2);
+    assert.equal(await main(["list", "extra"], io), 2);
+    assert.equal(await main(["list", "--severity", "bogus"], io), 2);
+    assert.equal(await main(["list", "--min-severity", "severe"], io), 2);
+    assert.equal(await main(["list", "--window", "7d"], io), 2);
+    assert.equal(await main(["check", "--fail-on", "bogus"], io), 2);
+    assert.equal(await main(["url", "--format", "pdf"], io), 2);
+    assert.equal(await main(["list", "--nope"], io), 2);
+    assert.equal(await main(["list", "--package"], io), 2);
+    assert.equal(calls.length, 0, "invalid input must not hit the network");
+    assert.equal(await main(["list", "--severity", "high"], io), 0);
+    assert.equal(await main(["--help"], io), 0);
+  } finally { globalThis.fetch = real; }
+});
+
+test("cli stix prints the STIX bundle and list ignores --format (regression)", async () => {
+  const real = globalThis.fetch;
+  const BUNDLE = { type: "bundle", id: "bundle--x", objects: [{ type: "vulnerability", id: "vulnerability--1" }] };
+  const urls = [];
+  globalThis.fetch = async (u) => { urls.push(String(u)); return { ok: true, json: async () => (String(u).includes(".stix.") ? BUNDLE : SAMPLE) }; };
+  const out = [];
+  const io = { log: (s) => out.push(s), error: (s) => out.push(s) };
+  try {
+    assert.equal(await main(["stix"], io), 0);
+    assert.equal(JSON.parse(out.at(-1)).type, "bundle");
+    assert.ok(urls.at(-1).includes("/threats.stix.json"));
+    assert.equal(await main(["stix", "--window", "all"], io), 0);
+    assert.ok(urls.at(-1).includes("/threats.stix.json?window=all"));
+    assert.equal(await main(["list", "--format", "stix", "--json"], io), 0);
+    assert.ok(urls.at(-1).endsWith("/threats.json"));
+    assert.equal(JSON.parse(out.at(-1)).summary.total, 3);
+  } finally { globalThis.fetch = real; }
+});

@@ -13,7 +13,7 @@ import ssl
 import urllib.parse
 import urllib.request
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 DEFAULT_BASE = "https://remmap.com"
 FORMATS = {"json": "/threats.json", "atom": "/threats.atom", "rss": "/threats.xml", "jsonfeed": "/threats.feed.json",
            "stix": "/threats.stix.json", "opml": "/threats.opml"}

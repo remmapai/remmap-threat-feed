@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "remmap-threats"
-version = "0.1.0"
+version = "0.1.1"
 description = "Zero-dependency SDK and CLI for the RemMap AI & MCP Security Threat Feed (JSON, Atom, RSS, JSON Feed 1.1, STIX 2.1, OPML)."
 readme = "README.md"
 license = { text = "MIT" }

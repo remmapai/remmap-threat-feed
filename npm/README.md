@@ -15,6 +15,7 @@ npm install @remmap/threat-feed
 npx remmap-threats list --min-severity high
 npx remmap-threats check --fail-on critical --package mcp   # exit 1 when matching advisories exist
 npx remmap-threats url --format stix                         # STIX 2.1 bundle URL for OpenCTI, MISP, Splunk, Sentinel
+npx remmap-threats stix > remmap-threats-stix.json          # print the STIX 2.1 bundle
 ```
 
 ## SDK
@@ -37,5 +38,7 @@ app.use("/security/threats", threatFeedMiddleware({ ttlSeconds: 900 }));
 | OPML 2.0 | https://remmap.com/threats.opml |
 
 Filters: `severity`, `region`, `source`, `kev=1`, `window=15d|30d|30plus|60plus|all`.
+
+More from RemMap: [threat feed](https://remmap.com/threats), [tools](https://remmap.com/tools), [crosswalk drift report](https://remmap.com/reports/crosswalk-drift).
 
 MIT License. Summaries come from the linked public advisories; follow each source URL for the authoritative record.
